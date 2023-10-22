@@ -1,17 +1,22 @@
+import { LOCAL_SITE_SCRIPTS } from './local';
 import { storage, type VideoSeekRule } from '../storage';
 import { Msg, sendMessage } from '../comms/messages';
 import { type ContentUrls, CSS_VAR_REDDIT_THUMBNAIL, queryEach, queryEachAnchor, retryAction, triggerRedditThumbnailSize, urlIncludes } from './utils';
 import pre = $effect.pre;
 
-type SiteScript = {
+export type SiteScript = {
     urls: ContentUrls;
     description: string;
     setup: () => void;
 }
 export const SITE_SCRIPTS: SiteScript[] = [];
 
-function siteScript(urls: ContentUrls, description: string, setup: () => void) {
-    SITE_SCRIPTS.push({ urls, description, setup });
+export function siteScript(urls: ContentUrls, description: string, setup: () => void) {
+    return { urls, description, setup };
+}
+
+function addSiteScript(urls: ContentUrls, description: string, setup: () => void) {
+    SITE_SCRIPTS.push(siteScript(urls, description, setup));
 }
 
 function insertStyle(dedupeId: string, cssText: string) {
@@ -24,7 +29,7 @@ function insertStyle(dedupeId: string, cssText: string) {
     document.head.appendChild(style);
 }
 
-siteScript('k2s.cc', 'Keep2Share player width', () => {
+addSiteScript('k2s.cc', 'Keep2Share player width', () => {
     insertStyle('commandcenter-k2s-player-width', `
         #root #app #wrapper div:has(> div > div > [data-testid="video-player"]) {
             width: 850px !important;
@@ -32,7 +37,7 @@ siteScript('k2s.cc', 'Keep2Share player width', () => {
     `);
 });
 
-siteScript('instagram.com', 'Instagram URL selection', () => {
+addSiteScript('instagram.com', 'Instagram URL selection', () => {
     const scriptWindow = window as Window & {
         __COMMANDCENTER_OBSERVER?: MutationObserver;
         __COMMANDCENTER_CLEANUP?: () => void;
@@ -180,7 +185,7 @@ siteScript('instagram.com', 'Instagram URL selection', () => {
     };
 });
 
-siteScript('jira.dev.lithium.com', 'Jira', () => {
+addSiteScript('jira.dev.lithium.com', 'Jira', () => {
     // make the popup dialogs actually use all the screen real estate
     const style = document.createElement('style');
     style.id = 'commandcenter-jira';
@@ -207,12 +212,12 @@ siteScript('jira.dev.lithium.com', 'Jira', () => {
 });
 
 
-siteScript('ycombinator.com', 'HackerNews', () => {
+addSiteScript('ycombinator.com', 'HackerNews', () => {
     queryEachAnchor('td.subtext a:not([class]):not([onclick])', a => a.target = '_blank');
     queryEachAnchor('a.titlelink', a => a.target = '_blank');
 });
 
-siteScript('reddit.com', 'Reddit', () => {
+addSiteScript('reddit.com', 'Reddit', () => {
     queryEachAnchor('a.author', a => {
         if (a.href.match(/\/u(ser)?\/[^\/]+$/g)) {
             a.href = a.href + '/submitted/?sort=top&t=all';
@@ -284,7 +289,7 @@ siteScript('reddit.com', 'Reddit', () => {
 });
 
 
-siteScript('github.com', 'GitHub', () => {
+addSiteScript('github.com', 'GitHub', () => {
     function retryStatusActions() {
         retryAction(100, 500, () => {
             let foundOne = false;
@@ -346,7 +351,7 @@ siteScript('github.com', 'GitHub', () => {
     }, true);
 });
 
-siteScript('meet.google.com', 'Google Meet', () => {
+addSiteScript('meet.google.com', 'Google Meet', () => {
     retryAction(15, 100, () => {
         let didMute = false;
         const muteButtons = document.querySelectorAll<HTMLButtonElement>('[role="button"][data-is-muted="false"]');
@@ -407,7 +412,7 @@ siteScript('meet.google.com', 'Google Meet', () => {
     }, 200);
 });
 
-siteScript('awsapps.com', 'AWS SSO', () => {
+addSiteScript('awsapps.com', 'AWS SSO', () => {
     retryAction(3, 50, () => {
         const allowButton = document.querySelector<HTMLButtonElement>('button[data-testid="allow-access-button"]');
         if (allowButton) {
@@ -492,7 +497,7 @@ siteScript('awsapps.com', 'AWS SSO', () => {
     });
 });
 
-siteScript('erles', 'erles', () => {
+addSiteScript('erles', 'erles', () => {
     retryAction(5, 50, () => {
         const modals = document.querySelectorAll<HTMLDivElement>('.ml-image-modal-data');
         if (modals.length) {
@@ -524,7 +529,7 @@ siteScript('erles', 'erles', () => {
     });
 });
 
-siteScript('imagebam', 'ImageBam', () => {
+addSiteScript('imagebam', 'ImageBam', () => {
     retryAction(5, 50, () => {
         const continueLink = document.querySelector<HTMLAnchorElement>('#continue a[href]');
         if (continueLink) {
@@ -535,7 +540,7 @@ siteScript('imagebam', 'ImageBam', () => {
     });
 });
 
-siteScript('tineye', 'Tineye', () => {
+addSiteScript('tineye', 'Tineye', () => {
     retryAction(5, 50, () => {
         const anchors = document.querySelectorAll<HTMLAnchorElement>('a[href][title]');
         if (anchors.length) {
@@ -690,7 +695,7 @@ export function setupVideoSeekControls(videoSeekRules: VideoSeekRule[]) {
     }, true);
 }
 
-siteScript(['sdxdemo.com', 'response.lithium.com', 'app.khoros.com'], 'Care', () => {
+addSiteScript(['sdxdemo.com', 'response.lithium.com', 'app.khoros.com'], 'Care', () => {
     if (urlIncludes('/account/login') && !urlIncludes('manual-c01')) {
         window.location.href = window.location.href.replace('/account/login', '/khoros/login');
         return;
@@ -744,7 +749,7 @@ siteScript(['sdxdemo.com', 'response.lithium.com', 'app.khoros.com'], 'Care', ()
 //     });
 // });
 
-siteScript('app.graphite.com', 'Graphite', () => {
+addSiteScript('app.graphite.com', 'Graphite', () => {
     // send PR links to github instead of graphite's own PR page
     const GITHUB_PR_PATH = /^\/github\/pr\/([^/]+)\/([^/]+)\/(\d+)/;
     const toGithub = (e: Event) => {
@@ -762,13 +767,13 @@ siteScript('app.graphite.com', 'Graphite', () => {
     document.addEventListener('auxclick', toGithub, true);
 });
 
-siteScript('amazon.com', 'Amazon', () => {
+addSiteScript('amazon.com', 'Amazon', () => {
     window.addEventListener('commandcenter:focusSearch', () => {
         document.querySelector<HTMLInputElement>('input[role="searchbox"]')?.focus();
     });
 });
 
-siteScript(['sema4ai-internal-prod.us.auth0.com/u/consent', 'sema4ai-dev.us.auth0.com/u/consent'], 'Auth0 Consent', () => {
+addSiteScript(['sema4ai-internal-prod.us.auth0.com/u/consent', 'sema4ai-dev.us.auth0.com/u/consent'], 'Auth0 Consent', () => {
     retryAction(10, 200, () => {
         const button = document.querySelector<HTMLButtonElement>('button[name="action"][value="accept"]');
         if (button) {
@@ -780,7 +785,7 @@ siteScript(['sema4ai-internal-prod.us.auth0.com/u/consent', 'sema4ai-dev.us.auth
 });
 
 export function setupSiteScripts() {
-    SITE_SCRIPTS.forEach(script => {
+    [...SITE_SCRIPTS, ...LOCAL_SITE_SCRIPTS].forEach(script => {
         if (urlIncludes(script.urls)) {
             script.setup();
         }
