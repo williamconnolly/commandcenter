@@ -67,3 +67,18 @@ lookup, or rewriting of page text. Dynamically loaded text works automatically.
 Browser text hit-testing and tooltip positioning still perform layout work on
 hover. Editable fields, frames, shadow DOM, canvas, and IDs split across text
 nodes are not supported. IDs have no persistent highlight.
+## Trigger actions from macOS
+
+With CommandCenter loaded on the active Brave webpage, run:
+
+```bash
+./scripts/trigger-action.scpt closeCurrentTab
+./scripts/trigger-action.scpt submit
+# Or: osascript scripts/trigger-action.scpt closeCurrentTab
+```
+
+Enable Brave's **View > Developer > Allow JavaScript from Apple Events**.
+The wrapper dispatches `commandcenter:action:<actionName>` on the active tab.
+Supported actions: `submit`, `closeCurrentTab`, `duplicateTab`, `openExtensions`,
+`openCommandCenter`, `openTabCenter`, `openQuickLinks`, and `close` (close the overlay).
+Reload the extension and webpage after rebuilding to register the action listeners.
