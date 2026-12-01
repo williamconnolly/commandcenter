@@ -3,6 +3,7 @@
 > Fuzzy search through bookmarks, commands and tabs. Accessible via New Tab or on any page with configured keybindings
 
 ## Todo
+- [ ] Make `browser_action_submit` viewport- and scroll-aware: when multiple elements match the configured selector, choose the one closest to the viewport's vertical center at the current scroll position
 - [ ] Load inline styles from disk checkout instead of compiled into extension
 - [ ] Quick links popup with keyboard chords
 - [ ] Don't allow mouseover list items until mouse has moved X pixels
