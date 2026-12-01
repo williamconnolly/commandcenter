@@ -97,3 +97,7 @@ body:has(#app .navbar) {
 #app .header-top.pb-3.mb-3 {
     max-height: 20px !important;
 }
+
+.css-1eib2tj.erwu2g92 {
+    display: none;
+}
