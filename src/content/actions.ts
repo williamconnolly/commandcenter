@@ -9,11 +9,21 @@ export async function submitAction(): Promise<void> {
         }
 
         const matches = document.querySelectorAll(submitSelector);
-        if (matches.length !== 1) {
+        if (!matches.length) {
             return;
         }
 
-        const target = matches[0];
+        const viewportCenter = window.innerHeight / 2;
+        let target = matches[0];
+        let closestDistance = Infinity;
+        for (const match of matches) {
+            const rect = match.getBoundingClientRect();
+            const distance = Math.abs(rect.top + rect.height / 2 - viewportCenter);
+            if (distance < closestDistance) {
+                target = match;
+                closestDistance = distance;
+            }
+        }
         if (target instanceof HTMLElement) {
             target.click();
         } else {

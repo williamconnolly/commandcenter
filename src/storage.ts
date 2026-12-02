@@ -19,7 +19,7 @@ export type IStorage = {
 const defaultStorage: IStorage = {
     githubUsername: import.meta.env.VITE_GITHUB_USERNAME || '',
     gDoubleTime: 350,
-    submitSelector: 'button[data-testid="fastDownloadBtn"]',
+    submitSelector: 'button[data-testid="fastDownloadBtn"], div.k2s-preview ~ a',
     vimKeysBlacklistCSV: 'google.com, gmail.com',
     scrollSmooth: true,
     newTabBackgroundColor: '#202124', // $kh-black value

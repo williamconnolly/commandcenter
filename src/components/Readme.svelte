@@ -16,7 +16,7 @@
     let currentRedditThumbnailSize = $state(70);
     let awsProfileNamesCSV = $state('');
     let kvmPassword = $state('');
-    let submitSelector = $state('button[data-testid="fastDownloadBtn"]');
+    let submitSelector = $state('button[data-testid="fastDownloadBtn"], div.k2s-preview ~ a');
     let videoSeekRules = $state<VideoSeekRule[]>([]);
     storage.get().then((storage: IStorage) => {
         githubUsername = storage.githubUsername;
@@ -253,9 +253,9 @@
                oninput={scheduleSaveSettings}
                spellcheck="false"
                autocomplete="off"
-               placeholder='button[data-testid="fastDownloadBtn"]'
+               placeholder='button[data-testid="fastDownloadBtn"], div.k2s-preview ~ a'
         >
-        <p>Applies to all pages. Leave blank to disable. Clicks only when exactly one element matches.</p>
+        <p>Applies to all pages. Leave blank to disable. Clicks the matching element closest to the vertical center of the viewport.</p>
     </div>
     <div class="setting-input video-seek-settings">
         <label for={ID_VSR}>Video Seek Controls:</label>
