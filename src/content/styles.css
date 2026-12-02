@@ -19,6 +19,15 @@
     padding: 0;
 }
 
+div.k2s-preview ~ a {
+    display: block;
+    width: 100%;
+    line-height: 60px;
+    background: rebeccapurple;
+    text-align: left;
+    box-sizing: border-box;
+}
+
 /** AWS Secrets Manager */
 [data-test-id="create-secret-wizard"] [class^="awsui_footer_"] {
     position: absolute;

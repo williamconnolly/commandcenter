@@ -32,6 +32,154 @@ siteScript('k2s.cc', 'Keep2Share player width', () => {
     `);
 });
 
+siteScript('instagram.com', 'Instagram URL selection', () => {
+    const scriptWindow = window as Window & {
+        __COMMANDCENTER_OBSERVER?: MutationObserver;
+        __COMMANDCENTER_CLEANUP?: () => void;
+        __COMMANDCENTER_DOWNLOADS?: unknown;
+    };
+
+    // Clean up previous versions.
+    scriptWindow.__COMMANDCENTER_OBSERVER?.disconnect();
+    scriptWindow.__COMMANDCENTER_CLEANUP?.();
+    document.querySelectorAll('[data-commandcenter-copy]').forEach(el => el.remove());
+    delete scriptWindow.__COMMANDCENTER_DOWNLOADS;
+    delete scriptWindow.__COMMANDCENTER_OBSERVER;
+
+    const selector = 'a[role=link][tabindex="0"]';
+    const selected = new Set<string>();
+    const copiedURLs = new Set<string>();
+    const checkboxes = new Map<HTMLAnchorElement, HTMLInputElement>();
+    const positions = new Map<HTMLAnchorElement, { value: string; priority: string }>();
+
+    const copyButton = document.createElement('button');
+    copyButton.type = 'button';
+    copyButton.setAttribute('data-commandcenter-copy', '');
+    copyButton.style.cssText = `
+        position: fixed !important;
+        top: 12px !important;
+        right: 12px !important;
+        z-index: 2147483647 !important;
+        padding: 10px 14px !important;
+        background: white !important;
+        color: black !important;
+        border: 1px solid black !important;
+        border-radius: 4px !important;
+        cursor: pointer !important;
+    `;
+    document.body.appendChild(copyButton);
+
+    function update() {
+        const label = `Copy ${selected.size} URLs.`;
+        // Avoid triggering another observer scan when the label is unchanged.
+        if (copyButton.textContent !== label) copyButton.textContent = label;
+        copyButton.disabled = selected.size === 0;
+        for (const [anchor, checkbox] of checkboxes) {
+            checkbox.checked = selected.has(anchor.href);
+        }
+    }
+
+    async function copyURLs() {
+        try {
+            const urls = [...selected];
+            await navigator.clipboard.writeText(urls.join('\n'));
+            urls.forEach(url => copiedURLs.add(url));
+            for (const [anchor, checkbox] of checkboxes) {
+                if (copiedURLs.has(anchor.href)) {
+                    checkbox.remove();
+                    checkboxes.delete(anchor);
+                }
+            }
+            selected.clear();
+            update();
+        } catch (error) {
+            copyButton.textContent = 'Copy failed. Click to retry.';
+            console.error('Clipboard failed:', error);
+        }
+    }
+    copyButton.addEventListener('click', copyURLs);
+
+    function scan() {
+        for (const [anchor, checkbox] of checkboxes) {
+            if (!anchor.isConnected || !anchor.matches(selector)) {
+                checkbox.remove();
+                checkboxes.delete(anchor);
+            }
+        }
+
+        document.querySelectorAll<HTMLAnchorElement>(selector).forEach(anchor => {
+            if (checkboxes.has(anchor) || copiedURLs.has(anchor.href)) return;
+            if (getComputedStyle(anchor).position === 'static') {
+                positions.set(anchor, {
+                    value: anchor.style.getPropertyValue('position'),
+                    priority: anchor.style.getPropertyPriority('position')
+                });
+                anchor.style.setProperty('position', 'relative', 'important');
+            }
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.setAttribute('aria-label', 'Select URL to copy');
+            checkbox.style.cssText = `
+                position: absolute !important;
+                right: 6px !important;
+                bottom: 6px !important;
+                z-index: 2147483647 !important;
+                width: 20px !important;
+                height: 20px !important;
+                margin: 0 !important;
+                opacity: 0.6 !important;
+                cursor: pointer !important;
+                pointer-events: auto !important;
+                appearance: auto !important;
+            `;
+            // Stop the link from opening without preventing checkbox toggling.
+            checkbox.addEventListener('click', event => event.stopImmediatePropagation());
+            checkbox.addEventListener('keydown', event => event.stopPropagation());
+            checkbox.addEventListener('change', () => {
+                if (checkbox.checked) selected.add(anchor.href);
+                else selected.delete(anchor.href);
+                update();
+            });
+            checkboxes.set(anchor, checkbox);
+            anchor.appendChild(checkbox);
+        });
+        update();
+    }
+
+    let frame: number | null = null;
+    const observer = new MutationObserver(mutations => {
+        // Copy feedback should not immediately reset the button label.
+        if (mutations.every(mutation => mutation.target === copyButton)) return;
+        if (frame !== null) return;
+        frame = requestAnimationFrame(() => {
+            frame = null;
+            scan();
+        });
+    });
+
+    scan();
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['href', 'role', 'tabindex']
+    });
+
+    // Only expose cleanup; selection stays private.
+    scriptWindow.__COMMANDCENTER_CLEANUP = () => {
+        observer.disconnect();
+        if (frame !== null) cancelAnimationFrame(frame);
+        copyButton.remove();
+        for (const checkbox of checkboxes.values()) checkbox.remove();
+        for (const [anchor, { value, priority }] of positions) {
+            if (value) anchor.style.setProperty('position', value, priority);
+            else anchor.style.removeProperty('position');
+        }
+        delete scriptWindow.__COMMANDCENTER_CLEANUP;
+    };
+});
+
 siteScript('jira.dev.lithium.com', 'Jira', () => {
     // make the popup dialogs actually use all the screen real estate
     const style = document.createElement('style');
@@ -80,7 +228,7 @@ siteScript('reddit.com', 'Reddit', () => {
             e.preventDefault();
             e.stopPropagation();
             const parentDiv = img.closest<HTMLDivElement>('div.thing');
-            
+
             if (parentDiv) {
                 parentDiv.querySelector<HTMLAnchorElement>('a.expando-button')?.click();
             }
@@ -236,11 +384,11 @@ siteScript('meet.google.com', 'Google Meet', () => {
 
             muteIndicator.onclick = toggleMute;
             muteIndicator.addEventListener('mouseenter', () => {
-              muteIndicator.style.filter = 'brightness(0.8)';
+                muteIndicator.style.filter = 'brightness(0.8)';
             });
 
             muteIndicator.addEventListener('mouseleave', () => {
-              muteIndicator.style.filter = '';
+                muteIndicator.style.filter = '';
             });
             document.querySelector('c-wiz')?.appendChild(muteIndicator);
         }
@@ -287,7 +435,7 @@ siteScript('awsapps.com', 'AWS SSO', () => {
                     .split(',')
                     .map(name => name.trim())
                     .filter(name => name.length > 0);
-                
+
                 function markFavorites() {
                     const allButtons = document.querySelectorAll<HTMLButtonElement>(
                         'button[data-testid="account-list-cell"]'
@@ -312,12 +460,12 @@ siteScript('awsapps.com', 'AWS SSO', () => {
                 }
 
                 markFavorites();
-                
+
                 const observer = new MutationObserver(() => {
                     markFavorites();
                 });
                 observer.observe(accountList, { childList: true, subtree: true });
-                
+
                 retryAction(3, 20, () => {
                     const collapsedButtons = document.querySelectorAll<HTMLButtonElement>(
                         'button[data-testid="account-list-cell"][aria-expanded="false"]'
@@ -398,23 +546,28 @@ siteScript('tineye', 'Tineye', () => {
     });
 });
 
-siteScript('s.cc', 's.cc theatre mode', () => {
-    const startedAt = Date.now();
-    const interval = setInterval(() => {
-        if (Date.now() - startedAt >= 60_000) {
-            clearInterval(interval);
-            return;
-        }
+// siteScript('s.cc', 's.cc theatre mode', () => {
+//     const startedAt = Date.now();
+//     const interval = setInterval(() => {
+//         if (Date.now() - startedAt >= 60_000) {
+//             clearInterval(interval);
+//             return;
+//         }
 
-        const theatreButton = document.querySelector<HTMLElement>('.fluid_button_theatre');
-        if (theatreButton) {
-            theatreButton.click();
-            clearInterval(interval);
-        }
-    }, 50);
-});
+//         const theatreButton = document.querySelector<HTMLElement>('.fluid_button_theatre');
+//         if (theatreButton) {
+//             theatreButton.click();
+//             clearInterval(interval);
+//         }
+//     }, 50);
+// });
 
 export function setupVideoSeekControls(videoSeekRules: VideoSeekRule[]) {
+    if (!Array.isArray(videoSeekRules)) {
+        console.warn('[CommandCenter:video-seek] ignoring an invalid video seek configuration');
+        return;
+    }
+
     const matchedRule = videoSeekRules.find(({ urlPattern }) => urlPattern && urlIncludes(urlPattern));
     if (!matchedRule) {
         return;
@@ -425,6 +578,8 @@ export function setupVideoSeekControls(videoSeekRules: VideoSeekRule[]) {
     const FINE_SEEK_SECONDS = 3;
     const LARGE_SEEK_SECONDS = 10;
     const LOG_PREFIX = `[CommandCenter:video-seek:${rule.urlPattern}]`;
+    const pendingSeekTargets = new WeakMap<HTMLVideoElement, number>();
+    const trackedVideos = new WeakSet<HTMLVideoElement>();
     console.info(`${LOG_PREFIX} installing ${SEEK_SECONDS}-second keyboard seeking, ${FINE_SEEK_SECONDS} seconds with Shift+A/D, ${LARGE_SEEK_SECONDS} seconds with Ctrl+A/D`);
 
     function getVideo(): HTMLVideoElement | null {
@@ -439,6 +594,43 @@ export function setupVideoSeekControls(videoSeekRules: VideoSeekRule[]) {
             console.warn(`${LOG_PREFIX} invalid video selector "${selector}"`, error);
             return null;
         }
+    }
+
+    function trackPendingSeek(video: HTMLVideoElement) {
+        if (trackedVideos.has(video)) {
+            return;
+        }
+
+        trackedVideos.add(video);
+        video.addEventListener('seeked', () => {
+            const targetTime = pendingSeekTargets.get(video);
+            if (targetTime === undefined) {
+                return;
+            }
+
+            if (Math.abs(video.currentTime - targetTime) < 0.1) {
+                pendingSeekTargets.delete(video);
+                console.debug(`${LOG_PREFIX} reached queued seek target at ${targetTime.toFixed(2)}s`);
+                return;
+            }
+
+            console.debug(`${LOG_PREFIX} player reached ${video.currentTime.toFixed(2)}s while waiting for ${targetTime.toFixed(2)}s; retrying`);
+            video.currentTime = targetTime;
+        });
+    }
+
+    function seekBy(video: HTMLVideoElement, seconds: number) {
+        trackPendingSeek(video);
+
+        const previousTime = pendingSeekTargets.get(video) ?? video.currentTime;
+        const requestedTime = previousTime + seconds;
+        const nextTime = Number.isFinite(video.duration)
+            ? Math.min(Math.max(0, requestedTime), video.duration)
+            : Math.max(0, requestedTime);
+
+        pendingSeekTargets.set(video, nextTime);
+        video.currentTime = nextTime;
+        return { previousTime, nextTime };
     }
 
     document.addEventListener('keydown', event => {
@@ -488,18 +680,12 @@ export function setupVideoSeekControls(videoSeekRules: VideoSeekRule[]) {
             return;
         }
 
-        const previousTime = video.currentTime;
         const seekSeconds = isLargeSeek
             ? LARGE_SEEK_SECONDS
             : event.shiftKey && (key === 'a' || key === 'd')
                 ? FINE_SEEK_SECONDS
                 : SEEK_SECONDS;
-        const requestedTime = previousTime + (seekDirection * seekSeconds);
-        const nextTime = Number.isFinite(video.duration)
-            ? Math.min(Math.max(0, requestedTime), video.duration)
-            : Math.max(0, requestedTime);
-
-        video.currentTime = nextTime;
+        const { previousTime, nextTime } = seekBy(video, seekDirection * seekSeconds);
         console.info(`${LOG_PREFIX} ${event.key}: ${previousTime.toFixed(2)}s -> ${nextTime.toFixed(2)}s (${seekSeconds}s)`);
     }, true);
 }
@@ -546,12 +732,12 @@ siteScript(['sdxdemo.com', 'response.lithium.com', 'app.khoros.com'], 'Care', ()
 //     }
 
 //     retryAction(5, 100, setupThumbnailClicks);
-    
+
 //     // Also set up a MutationObserver to handle dynamically added elements
 //     const observer = new MutationObserver(() => {
 //         setupThumbnailClicks();
 //     });
-    
+
 //     observer.observe(document.body, {
 //         childList: true,
 //         subtree: true
