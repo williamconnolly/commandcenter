@@ -4,16 +4,10 @@ import { Msg, sendMessage } from '../comms/messages';
 import { type ContentUrls, CSS_VAR_REDDIT_THUMBNAIL, queryEach, queryEachAnchor, retryAction, triggerRedditThumbnailSize, urlIncludes } from './utils';
 import pre = $effect.pre;
 
-export type SiteScript = {
-    urls: ContentUrls;
-    description: string;
-    setup: () => void;
-}
-export const SITE_SCRIPTS: SiteScript[] = [];
+import { siteScript, type SiteScript } from './customization';
+export { siteScript, type SiteScript } from './customization';
 
-export function siteScript(urls: ContentUrls, description: string, setup: () => void) {
-    return { urls, description, setup };
-}
+export const SITE_SCRIPTS: SiteScript[] = [];
 
 function addSiteScript(urls: ContentUrls, description: string, setup: () => void) {
     SITE_SCRIPTS.push(siteScript(urls, description, setup));

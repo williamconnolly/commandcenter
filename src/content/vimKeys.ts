@@ -12,22 +12,8 @@ import {
     urlIncludes
 } from './utils';
 
-export type KeyFunction = () => [
-    string, () => void, ContentUrls | undefined
-];
-export type KeyMap = { [key: string]: KeyFunction };
-
-export function makeKeyFunction(key: string, description: string, run: () => void, urls?: ContentUrls): KeyMap {
-    return {
-        [key]: () => {
-            return [
-                description,
-                run,
-                urls
-            ];
-        }
-    }
-}
+import { makeKeyFunction, type KeyMap, type KeyFunction } from './customization';
+export { makeKeyFunction, type KeyMap, type KeyFunction } from './customization';
 
 export const G_KEY_MAP: KeyMap = {
     ...makeKeyFunction('g', 'Scroll to top of page', () => {

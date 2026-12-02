@@ -1,5 +1,4 @@
-import { KeyMap, makeKeyFunction } from '../vimKeys';
-import { siteScript, SiteScript } from '../siteScripts';
+import { type KeyMap, makeKeyFunction, siteScript, type SiteScript } from '../customization';
 
 export const LOCAL_G_KEY_MAP: KeyMap = {
     // ...makeKeyFunction('single character key here', 'Custom G key function', () => {
