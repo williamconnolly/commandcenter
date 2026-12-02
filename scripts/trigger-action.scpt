@@ -17,8 +17,7 @@ on run argv
     tell application "Brave Browser"
         activate
         tell active tab of front window
-            set dispatchResult to execute javascript "(() => { console.info('[CommandCenter:actions] AppleScript dispatching event:', '" & eventName & "'); window.dispatchEvent(new CustomEvent('" & eventName & "')); return 'Dispatched " & eventName & " on ' + location.href + '. Check DevTools Console for [CommandCenter:submit] logs; dispatch does not confirm a listener handled it.'; })();"
+            execute javascript "window.dispatchEvent(new CustomEvent('" & eventName & "'));"
         end tell
     end tell
-    return dispatchResult
 end run
