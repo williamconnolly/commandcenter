@@ -29,6 +29,7 @@ test('loads the built Manifest V3 extension and renders its popup', async ({ con
 
     await expect(popup.getByRole('heading', { name: 'CommandCenter' })).toBeVisible();
     await expect(popup.getByLabel('GitHub Username:')).toBeVisible();
+    await expect(popup.getByRole('heading').last()).toHaveText('AWS account hover labels');
     const kvmPassword = popup.getByLabel('KVM Password:');
     await kvmPassword.fill('test-only-kvm-password');
     await kvmPassword.blur();
