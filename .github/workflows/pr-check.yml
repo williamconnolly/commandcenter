@@ -37,6 +37,8 @@ jobs:
         run: npx playwright install --with-deps --no-shell chromium
 
       - name: Run extension end-to-end test
+        env:
+          PLAYWRIGHT_BROWSER: chromium
         run: npm run test:e2e
 
       - name: Upload Playwright test results

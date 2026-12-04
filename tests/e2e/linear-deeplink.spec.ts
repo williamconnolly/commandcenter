@@ -1,30 +1,5 @@
-import { expect, test as base, chromium, type BrowserContext } from '@playwright/test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-
-const extensionPath = path.resolve('dist');
-
-const test = base.extend<{ context: BrowserContext }>({
-    context: async ({}, use) => {
-        const userDataDir = await mkdtemp(path.join(tmpdir(), 'commandcenter-'));
-        const context = await chromium.launchPersistentContext(userDataDir, {
-            channel: 'chromium',
-            headless: true,
-            args: [
-                `--disable-extensions-except=${extensionPath}`,
-                `--load-extension=${extensionPath}`,
-            ],
-        });
-
-        try {
-            await use(context);
-        } finally {
-            await context.close();
-            await rm(userDataDir, { recursive: true, force: true });
-        }
-    },
-});
+import { expect } from '@playwright/test';
+import { test } from './fixtures';
 
 test('opens Linear issue links with the native protocol instead of navigating to Linear', async ({ context }) => {
     await context.route('https://deeplink-test.example/**', async route => {
