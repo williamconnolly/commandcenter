@@ -33,6 +33,12 @@ function isKvmPage(url: string | undefined): boolean {
 
 chrome.runtime.onMessage.addListener(
     (message: Message, sender, sendResponse) => {
+        if (message.directive === Msg.verifyDevelopmentBuild) {
+            if (sender.url?.startsWith(chrome.runtime.getURL('dev-reload.html?verify='))) {
+                sendResponse(chrome.runtime.getManifest().version_name);
+            }
+            return;
+        }
         if (!sender.tab) {
             console.error('Ignoring request, no tab', message, sender);
             return;

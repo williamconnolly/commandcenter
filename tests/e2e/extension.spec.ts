@@ -66,6 +66,11 @@ test('keeps the development reload helper private to the extension', async ({ co
     const helper = await context.newPage();
     await helper.goto(helperURL);
     await expect(helper).toHaveTitle('CommandCenter development reload');
+    await helper.goto(`${helperURL}?verify=probe`);
+    expect(await helper.evaluate(async () => {
+        const version = await chrome.runtime.sendMessage({ directive: 'verifyDevelopmentBuild' });
+        return version === chrome.runtime.getManifest().version_name;
+    })).toBe(true);
 
     const origin = 'https://reload-test.example';
     await context.route(`${origin}/**`, route => route.fulfill({

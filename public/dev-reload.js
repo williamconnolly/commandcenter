@@ -19,9 +19,17 @@ async function run() {
         return;
     }
 
-    // This is the browser's loaded manifest, even when a newer file is on disk.
-    if (chrome.runtime.getManifest().version_name?.endsWith(` [build ${buildId}]`)) {
+    // Check the active manifest before asking the newly loaded worker to respond.
+    const versionName = chrome.runtime.getManifest().version_name;
+    if (!versionName?.endsWith(` [build ${buildId}]`)) {
+        return;
+    }
+    document.title = `CommandCenter checking ${buildId}`;
+    const runningVersion = await chrome.runtime.sendMessage({ directive: 'verifyDevelopmentBuild' });
+    if (runningVersion === versionName) {
         document.title = `CommandCenter ready ${buildId}`;
+    } else {
+        document.title = 'CommandCenter reload unavailable';
     }
 }
 

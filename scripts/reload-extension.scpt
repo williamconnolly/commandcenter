@@ -4,6 +4,7 @@ on run argv
     set buildID to item 2 of argv
     set verifyURL to helperURL & "?verify=" & buildID
     set readyTitle to "CommandCenter ready " & buildID
+    set checkingTitle to "CommandCenter checking " & buildID
 
     if application "Brave Browser" is not running then error "Open Brave and select a tab to refresh."
     tell application "Brave Browser"
@@ -47,7 +48,7 @@ on run argv
                         set URL of tab id helperTabID to verifyURL
                     else if URL of tab id helperTabID is verifyURL and title of tab id helperTabID is readyTitle then
                         set verified to true
-                    else if not (loading of tab id helperTabID) then
+                    else if title of tab id helperTabID is not checkingTitle and not (loading of tab id helperTabID) then
                         reload tab id helperTabID
                     end if
                 end tell

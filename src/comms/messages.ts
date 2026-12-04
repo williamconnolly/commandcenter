@@ -11,6 +11,7 @@ export const Msg = {
     loadCurrentTabs: 'loadCurrentTabs',
     loadQuickLinks: 'loadQuickLinks',
     getKvmPassword: 'getKvmPassword',
+    verifyDevelopmentBuild: 'verifyDevelopmentBuild',
 };
 
 export type Message = {
