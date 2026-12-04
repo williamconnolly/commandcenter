@@ -129,20 +129,21 @@
     </div>
     <div class="li">CommandCenter: list of commands, bookmarks, current and recently closed tabs</div>
     <div class="li">TabCenter: allows you to search, jump to, close and reopen tabs</div>
-    <div class="li">Keybindings to open both of these on any page, not just New Tab</div>
+    <div class="li">Keyboard shortcuts for opening CommandCenter and navigating page controls</div>
     <div class="li">Utility "Site Scripts" injected into configured webpages</div>
     <div class="li">Vim-style keybindings to every webpage</div>
     <h2>Command and Tab Center</h2>
     <p>
         Be sure to select "keep" when presented with the option when opening New Tab page for the first time
-        Look at the G Key Bindings below to see how to access on any page, not just New Tab
-        To use TabCenter, use the
+        The G Key Bindings below include the shortcut to open CommandCenter from a webpage.
+        To open TabCenter, use the
         <K>tc</K>
         command or search for it and hit
         <K>enter</K>
     </p>
     <h2>Keybindings</h2>
     <p>Keybindings follow general Vim style</p>
+    <p>Type the letters shown on a hint to choose that control. Press Escape to dismiss hints.</p>
     {#each keyFunctionInfos as kfi}
         <KeyFunctionDescription key={kfi.key} description={kfi.description} />
     {/each}
@@ -159,6 +160,7 @@
     {#each gKeyFunctionInfos as gkfi}
         <KeyFunctionDescription key={`g${gkfi.key}`} description={gkfi.description} />
     {/each}
+    <p>Leave the text field before pressing <K>gt</K>. The shortcut moves focus. Press Enter to activate the focused control.</p>
     <h2>Settings</h2>
     <div class="setting-input">
         <label for={ID_GU}>GitHub Username:</label>

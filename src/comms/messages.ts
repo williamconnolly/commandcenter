@@ -11,10 +11,12 @@ export const Msg = {
     loadCurrentTabs: 'loadCurrentTabs',
     loadQuickLinks: 'loadQuickLinks',
     getKvmPassword: 'getKvmPassword',
+    verifyDevelopmentBuild: 'verifyDevelopmentBuild',
 };
 
 export type Message = {
     openTabUrl?: string;
+    openBackgroundTabUrl?: string;
     switchToTabId?: number;
     removeTabId?: number;
     moveTabOffset?: number | string;

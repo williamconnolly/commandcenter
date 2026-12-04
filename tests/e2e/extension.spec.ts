@@ -29,6 +29,7 @@ test('loads the built Manifest V3 extension and renders its popup', async ({ con
 
     await expect(popup.getByRole('heading', { name: 'CommandCenter' })).toBeVisible();
     await expect(popup.getByLabel('GitHub Username:')).toBeVisible();
+    await expect(popup.getByRole('heading').last()).toHaveText('AWS account hover labels');
     const kvmPassword = popup.getByLabel('KVM Password:');
     await kvmPassword.fill('test-only-kvm-password');
     await kvmPassword.blur();
@@ -58,6 +59,34 @@ test('loads the built Manifest V3 extension and renders its popup', async ({ con
     await existingPasswordLogin.goto('https://will-kvm.tailb1072f.ts.net/?state=existing#/');
     await expect(existingPasswordLogin.locator('#form_item_passwd')).toHaveValue('already-entered');
     await expect.poll(() => existingPasswordLogin.evaluate(() => window.passwordEvents)).toBe(0);
+});
+
+test('keeps the development reload helper private to the extension', async ({ context, extensionId }) => {
+    const helperURL = `chrome-extension://${extensionId}/dev-reload.html`;
+    const helper = await context.newPage();
+    await helper.goto(helperURL);
+    await expect(helper).toHaveTitle('CommandCenter development reload');
+    await helper.goto(`${helperURL}?verify=probe`);
+    expect(await helper.evaluate(async () => {
+        const version = await chrome.runtime.sendMessage({ directive: 'verifyDevelopmentBuild' });
+        return version === chrome.runtime.getManifest().version_name;
+    })).toBe(true);
+
+    const origin = 'https://reload-test.example';
+    await context.route(`${origin}/**`, route => route.fulfill({
+        contentType: 'text/html',
+        body: '<p>Ordinary website</p>',
+    }));
+    const site = await context.newPage();
+    await site.goto(origin);
+    expect(await site.evaluate(async url => {
+        try {
+            await fetch(url);
+            return 'accessible';
+        } catch (error) {
+            return (error as Error).name;
+        }
+    }, helperURL)).toBe('TypeError');
 });
 
 test('marks the Sema4AI concept tour as seen before the app loads', async ({ context }) => {

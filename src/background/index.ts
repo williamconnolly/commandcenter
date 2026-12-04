@@ -33,6 +33,12 @@ function isKvmPage(url: string | undefined): boolean {
 
 chrome.runtime.onMessage.addListener(
     (message: Message, sender, sendResponse) => {
+        if (message.directive === Msg.verifyDevelopmentBuild) {
+            if (sender.url?.startsWith(chrome.runtime.getURL('dev-reload.html?verify='))) {
+                sendResponse(chrome.runtime.getManifest().version_name);
+            }
+            return;
+        }
         if (!sender.tab) {
             console.error('Ignoring request, no tab', message, sender);
             return;
@@ -69,6 +75,8 @@ chrome.runtime.onMessage.addListener(
             }
         } else if (message.openTabUrl !== undefined) {
             chrome.tabs.create({ index: senderTab.index + 1, url: message.openTabUrl, active: true });
+        } else if (typeof message.openBackgroundTabUrl === 'string' && /^https?:\/\//i.test(message.openBackgroundTabUrl)) {
+            chrome.tabs.create({ index: senderTab.index + 1, url: message.openBackgroundTabUrl, active: false });
         } else if (message.switchToTabId !== undefined) {
             chrome.tabs.update(message.switchToTabId, { active: true });
         } else if (message.removeTabId !== undefined) {

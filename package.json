@@ -10,7 +10,7 @@
     },
     "scripts": {
         "build": "vite build",
-        "build:reload": "vite build && pnpm run reload",
+        "build:reload": "node scripts/build-reload.mjs",
         "start": "vite build --watch",
         "check": "svelte-check --tsconfig ./tsconfig.json",
         "test:e2e": "playwright test",

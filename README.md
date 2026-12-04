@@ -36,6 +36,15 @@ pnpm run start
 $ pnpm run build
 ```
 
+On macOS, `pnpm run build:reload` builds `dist`, reloads that unpacked
+extension in the front Brave window's profile, and refreshes the tab you were
+on after verifying the new background worker responds. Rebuilds leave old assets
+in place for open tabs. A regular `pnpm run build` clears those files.
+The reload command uses macOS Automation permission for Brave.
+If the helper isn't available yet or a build fails to load, run `pnpm run reload`
+to open Brave's Extensions page and click **Reload** on the unpacked CommandCenter
+card. Then refresh the page you were testing.
+
 ## End-to-end tests
 
 Build with `pnpm run build`, then run `pnpm run test:e2e`. On your machine,
