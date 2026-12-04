@@ -36,6 +36,14 @@ npm run start
 $ npm run build
 ```
 
+## End-to-end tests
+
+Build with `npm run build`, then run `npm run test:e2e`. On your machine,
+the suite launches Brave headlessly with a temporary profile. Set
+`BRAVE_EXECUTABLE_PATH` if Brave is installed outside the standard macOS or
+Linux location. CI selects Playwright-managed Chromium with
+`PLAYWRIGHT_BROWSER=chromium`.
+
 ## Load unpacked extensions
 
 1. Open the Extension Management page by navigating to `chrome://extensions`.
