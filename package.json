@@ -1,7 +1,7 @@
 {
     "name": "commandcenter",
     "description": "Chrome Extension to add vim keybindings and New Tab commands",
-    "version": "2.0.15",
+    "version": "2.0.16",
     "type": "module",
     "packageManager": "pnpm@12.3.4",
     "repository": {
