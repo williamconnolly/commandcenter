@@ -23,22 +23,22 @@
 
 ```bash
 # install dependencies
-npm i
+pnpm install --frozen-lockfile
 
 # build files to `/dist` directory
-npm run start
+pnpm run start
 ```
 
 ## Build
 
 ```bash
 # build files to `/dist` directory
-$ npm run build
+$ pnpm run build
 ```
 
 ## End-to-end tests
 
-Build with `npm run build`, then run `npm run test:e2e`. On your machine,
+Build with `pnpm run build`, then run `pnpm run test:e2e`. On your machine,
 the suite launches Brave headlessly with a temporary profile. Set
 `BRAVE_EXECUTABLE_PATH` if Brave is installed outside the standard macOS or
 Linux location. CI selects Playwright-managed Chromium with
