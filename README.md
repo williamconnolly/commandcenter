@@ -3,7 +3,7 @@
 > Fuzzy search through bookmarks, commands and tabs. Accessible via New Tab or on any page with configured keybindings
 
 ## Todo
-- [ ] Add a `C` shortcut for **Copy link** in the GitHub pull request comment menu, alongside `R` for **Quote reply**.
+- [x] Add a `C` shortcut for **Copy link** in the GitHub pull request comment menu, alongside `R` for **Quote reply**.
 - [ ] Make `browser_action_submit` viewport- and scroll-aware: when multiple elements match the configured selector, choose the one closest to the viewport's vertical center at the current scroll position
 - [ ] Load inline styles from disk checkout instead of compiled into extension
 - [ ] Quick links popup with keyboard chords

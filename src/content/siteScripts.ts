@@ -305,6 +305,42 @@ addSiteScript('github.com', 'GitHub', () => {
     });
     retryStatusActions();
 
+    document.addEventListener('keydown', event => {
+        if (event.key.toLowerCase() !== 'c' || event.altKey || event.ctrlKey || event.metaKey ||
+            event.defaultPrevented || event.isComposing ||
+            !/^\/[^/]+\/[^/]+\/pull\/\d+(?:\/|$)/.test(window.location.pathname)) {
+            return;
+        }
+
+        const target = event.target;
+        if (!(target instanceof HTMLElement) || target.isContentEditable ||
+            target.closest('input, textarea, select, [role="textbox"], [role="combobox"]')) {
+            return;
+        }
+
+        const menu = target.closest('[role="menu"]') ??
+            target.closest('details[open]')?.querySelector('[role="menu"]');
+        if (!menu) {
+            return;
+        }
+
+        const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'))
+            .filter(item => item.closest('[role="menu"]') === menu && item.getClientRects().length > 0);
+        const copyLink = items.find(item => item.matches('[data-dd-action-name="comment.copy_link"]')) ??
+            (items.some(item => (item.getAttribute('aria-label') ?? item.textContent.trim()).startsWith('Quote reply'))
+                ? items.find(item => (item.getAttribute('aria-label') ?? item.textContent.trim()) === 'Copy link')
+                : undefined);
+        if (!copyLink || copyLink.matches(':disabled, [aria-disabled="true"]')) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) {
+            copyLink.click();
+        }
+    }, true);
+
     // make the PR header's copy button copy a markdown link to the PR instead of the branch name
     // (hold a modifier key to keep GitHub's native copy-branch-name behavior)
     document.addEventListener('click', e => {
