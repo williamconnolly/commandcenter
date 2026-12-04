@@ -16,6 +16,14 @@
 - [ ] Document code files for adding siteScripts and vimKeys
 - [ ] GitHub Actions
     - [ ] Action to deploy build to Chrome Web Store
+- [ ] **Low priority** — Explore editable, site-scoped JavaScript in CommandCenter settings using
+  [`chrome.userScripts`](https://developer.chrome.com/docs/extensions/reference/api/userScripts).
+  This could replace the edit-and-rebuild loop for personal snippets in `LOCAL_SITE_SCRIPTS`.
+  It requires site access and Brave’s **Allow User Scripts** opt-in.
+  Built-in scripts can keep using CommandCenter storage and messaging as bundled code.
+  User scripts that need those features would need an explicit bridge.
+  For runtime URL matching or toggles on bundled scripts, consider
+  [`chrome.scripting.registerContentScripts()`](https://developer.chrome.com/docs/extensions/reference/api/scripting#method-registerContentScripts).
 - [x] Handle hover mode better - it's hard to tell difference of selectedIndex and hover
 - [x] Use Switch.svelte from other extension
 
