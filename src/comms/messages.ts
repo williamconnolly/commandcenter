@@ -15,6 +15,7 @@ export const Msg = {
 
 export type Message = {
     openTabUrl?: string;
+    openBackgroundTabUrl?: string;
     switchToTabId?: number;
     removeTabId?: number;
     moveTabOffset?: number | string;

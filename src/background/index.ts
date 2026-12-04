@@ -69,6 +69,8 @@ chrome.runtime.onMessage.addListener(
             }
         } else if (message.openTabUrl !== undefined) {
             chrome.tabs.create({ index: senderTab.index + 1, url: message.openTabUrl, active: true });
+        } else if (typeof message.openBackgroundTabUrl === 'string' && /^https?:\/\//i.test(message.openBackgroundTabUrl)) {
+            chrome.tabs.create({ index: senderTab.index + 1, url: message.openBackgroundTabUrl, active: false });
         } else if (message.switchToTabId !== undefined) {
             chrome.tabs.update(message.switchToTabId, { active: true });
         } else if (message.removeTabId !== undefined) {
