@@ -61,6 +61,29 @@ test('loads the built Manifest V3 extension and renders its popup', async ({ con
     await expect.poll(() => existingPasswordLogin.evaluate(() => window.passwordEvents)).toBe(0);
 });
 
+test('keeps the development reload helper private to the extension', async ({ context, extensionId }) => {
+    const helperURL = `chrome-extension://${extensionId}/dev-reload.html`;
+    const helper = await context.newPage();
+    await helper.goto(helperURL);
+    await expect(helper).toHaveTitle('CommandCenter development reload');
+
+    const origin = 'https://reload-test.example';
+    await context.route(`${origin}/**`, route => route.fulfill({
+        contentType: 'text/html',
+        body: '<p>Ordinary website</p>',
+    }));
+    const site = await context.newPage();
+    await site.goto(origin);
+    expect(await site.evaluate(async url => {
+        try {
+            await fetch(url);
+            return 'accessible';
+        } catch (error) {
+            return (error as Error).name;
+        }
+    }, helperURL)).toBe('TypeError');
+});
+
 test('marks the Sema4AI concept tour as seen before the app loads', async ({ context }) => {
     await context.addCookies([{
         name: 'as2026_csrf',
