@@ -762,6 +762,19 @@ addSiteScript('app.graphite.com', 'Graphite', () => {
 });
 
 addSiteScript('amazon.com', 'Amazon', () => {
+    const { hostname } = window.location;
+    if (hostname === 'amazon.com' || hostname.endsWith('.amazon.com')) {
+        // retryAction stops before checking at its deadline, so include the tenth tick.
+        retryAction(11, 1000, () => {
+            if (!document.querySelector('#continueCheck')) {
+                return false;
+            }
+
+            console.info('[CommandCenter:Amazon] Detected #continueCheck');
+            return true;
+        });
+    }
+
     window.addEventListener('commandcenter:focusSearch', () => {
         document.querySelector<HTMLInputElement>('input[role="searchbox"]')?.focus();
     });
