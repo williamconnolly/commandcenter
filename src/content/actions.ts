@@ -1,6 +1,31 @@
 import { Action, Msg, postActionMessage, sendMessage } from '../comms/messages';
 import { storage } from '../storage';
 
+const humanActions = [
+    {
+        hostname: 'amazon.com',
+        run() {
+            const checkbox = document.querySelector<HTMLElement>('#continueCheck');
+            if (!checkbox) {
+                return;
+            }
+
+            checkbox.click();
+            const delayMs = 200 + Math.floor(Math.random() * 177);
+            window.setTimeout(() => {
+                document.querySelector<HTMLElement>('#continueButton [type="submit"]')?.click();
+            }, delayMs);
+        },
+    },
+];
+
+function humanAction(): void {
+    const { hostname } = window.location;
+    humanActions.find(action =>
+        hostname === action.hostname || hostname.endsWith(`.${action.hostname}`)
+    )?.run();
+}
+
 export async function submitAction(): Promise<void> {
     try {
         const { submitSelector } = await storage.get();
@@ -42,6 +67,7 @@ export async function submitAction(): Promise<void> {
 export function setupActionEvents() {
     const actions: Record<string, () => void> = {
         submit: () => { void submitAction(); },
+        human: humanAction,
         closeCurrentTab: () => sendMessage(Msg.closeCurrentTab),
         duplicateTab: () => sendMessage(Msg.duplicateTab),
         openExtensions: () => sendMessage(Msg.openExtensions),

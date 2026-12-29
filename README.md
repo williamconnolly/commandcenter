@@ -101,11 +101,14 @@ With CommandCenter loaded on the active Brave webpage, run:
 ```bash
 ./scripts/trigger-action.scpt closeCurrentTab
 ./scripts/trigger-action.scpt submit
+./scripts/trigger-action.scpt human
 # Or: osascript scripts/trigger-action.scpt closeCurrentTab
 ```
 
 Enable Brave's **View > Developer > Allow JavaScript from Apple Events**.
 The wrapper dispatches `commandcenter:action:<actionName>` on the active tab.
-Supported actions: `submit`, `closeCurrentTab`, `duplicateTab`, `openExtensions`,
+Supported actions: `submit`, `human`, `closeCurrentTab`, `duplicateTab`, `openExtensions`,
 `openCommandCenter`, `openTabCenter`, `openQuickLinks`, and `close` (close the overlay).
+On `amazon.com` and its subdomains, `human` clicks the continue checkbox and
+then clicks the submit button after a random delay of 200–376 ms.
 Reload the extension and webpage after rebuilding to register the action listeners.
