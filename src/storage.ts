@@ -33,6 +33,7 @@ const defaultStorage: IStorage = {
 };
 
 const kvmPasswordDefault = { kvmPassword: '' };
+const debugModeDefault = { debugMode: true };
 function normalizeVideoSeekRules(value: unknown): VideoSeekRule[] {
     if (!Array.isArray(value)) {
         return defaultStorage.videoSeekRules.map(rule => ({ ...rule }));
@@ -53,7 +54,7 @@ function normalizeVideoSeekRules(value: unknown): VideoSeekRule[] {
 }
 
 export async function resetStorage() {
-    await storage.set({ ...defaultStorage });
+    await chrome.storage.sync.set({ ...defaultStorage, ...debugModeDefault });
     await chrome.storage.local.remove('kvmPassword');
 }
 
@@ -67,6 +68,11 @@ export const storage = {
         };
     },
     set: (value: IStorage): Promise<void> => chrome.storage.sync.set(value),
+    getDebugMode: async (): Promise<boolean> => {
+        const { debugMode } = await chrome.storage.sync.get(debugModeDefault);
+        return debugMode;
+    },
+    setDebugMode: (debugMode: boolean): Promise<void> => chrome.storage.sync.set({ debugMode }),
     getKvmPassword: async (): Promise<string> => {
         const { kvmPassword } = await chrome.storage.local.get(kvmPasswordDefault);
         return kvmPassword;

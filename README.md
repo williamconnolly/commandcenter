@@ -111,4 +111,6 @@ Supported actions: `submit`, `human`, `closeCurrentTab`, `duplicateTab`, `openEx
 `openCommandCenter`, `openTabCenter`, `openQuickLinks`, and `close` (close the overlay).
 On `amazon.com` and its subdomains, `human` clicks the continue checkbox and
 then clicks the submit button after a random delay of 200–376 ms.
+Debug mode is on by default in extension settings. To see the `human` action's
+diagnostics, open the webpage's developer console and enable the Verbose level.
 Reload the extension and webpage after rebuilding to register the action listeners.

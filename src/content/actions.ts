@@ -4,26 +4,50 @@ import { storage } from '../storage';
 const humanActions = [
     {
         hostname: 'amazon.com',
-        run() {
+        run(log: (message: string) => void) {
             const checkbox = document.querySelector<HTMLElement>('#continueCheck');
             if (!checkbox) {
+                log('Continue checkbox (#continueCheck) was not found');
                 return;
             }
 
+            log('Clicking the continue checkbox (#continueCheck)');
             checkbox.click();
             const delayMs = 200 + Math.floor(Math.random() * 177);
+            log(`Waiting ${delayMs} ms before looking for the submit button`);
             window.setTimeout(() => {
-                document.querySelector<HTMLElement>('#continueButton [type="submit"]')?.click();
+                const submit = document.querySelector<HTMLElement>('#continueButton [type="submit"]');
+                if (!submit) {
+                    log('Continue submit button was not found');
+                    return;
+                }
+
+                log('Clicking the continue submit button');
+                submit.click();
             }, delayMs);
         },
     },
 ];
 
-function humanAction(): void {
+async function humanAction(): Promise<void> {
+    const debugMode = await storage.getDebugMode().catch(() => true);
+    const log = (message: string) => {
+        if (debugMode) {
+            console.debug(`[CommandCenter:human] ${message}`);
+        }
+    };
     const { hostname } = window.location;
-    humanActions.find(action =>
+    log(`Triggered on ${hostname}`);
+    const action = humanActions.find(action =>
         hostname === action.hostname || hostname.endsWith(`.${action.hostname}`)
-    )?.run();
+    );
+    if (!action) {
+        log('No matching site action');
+        return;
+    }
+
+    log(`Matched site action for ${action.hostname}`);
+    action.run(log);
 }
 
 export async function submitAction(): Promise<void> {
@@ -67,7 +91,7 @@ export async function submitAction(): Promise<void> {
 export function setupActionEvents() {
     const actions: Record<string, () => void> = {
         submit: () => { void submitAction(); },
-        human: humanAction,
+        human: () => { void humanAction(); },
         closeCurrentTab: () => sendMessage(Msg.closeCurrentTab),
         duplicateTab: () => sendMessage(Msg.duplicateTab),
         openExtensions: () => sendMessage(Msg.openExtensions),

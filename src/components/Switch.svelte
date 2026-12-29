@@ -40,7 +40,7 @@
             id={switchId}
             name={switchId}
             role="switch"
-            aria-label="switch"
+            aria-label={label || 'switch'}
             class:animate={clicked}
             aria-checked={checked}
             onclick={onClick}>

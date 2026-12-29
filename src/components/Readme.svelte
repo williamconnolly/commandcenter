@@ -11,6 +11,7 @@
     let gDoubleTime = $state(350);
     let vimKeysBlacklistCSV = $state('');
     let scrollSmooth = $state(true);
+    let debugMode = $state<boolean>();
     let newTabBackgroundColor = $state('#202124');
     let redditThumbnailSizeIncrement = $state(5);
     let currentRedditThumbnailSize = $state(70);
@@ -31,6 +32,13 @@
         videoSeekRules = storage.videoSeekRules;
     });
     storage.getKvmPassword().then(password => kvmPassword = password);
+    storage.getDebugMode().then(enabled => debugMode = enabled);
+
+    function saveDebugMode() {
+        if (debugMode !== undefined) {
+            void storage.setDebugMode(debugMode);
+        }
+    }
 
     const csvUrlRe = /^[.a-z0-9,_ -]*$/
 
@@ -205,6 +213,11 @@
         <label for={ID_SS}>Smooth Scroll:</label>
         <Switch id={ID_SS} bind:checked={scrollSmooth} />
     </div>
+    {#if debugMode !== undefined}
+        <div class="setting-input align-center">
+            <Switch id="debugMode" label="Debug mode" bind:checked={debugMode} onChange={saveDebugMode} />
+        </div>
+    {/if}
     <div class="setting-input">
         <label for={ID_NTBC}>New Tab Background Color:</label>
         <input id={ID_NTBC}
