@@ -465,7 +465,8 @@ addSiteScript('awsapps.com', 'AWS SSO', () => {
                 });
                 observer.observe(accountList, { childList: true, subtree: true });
 
-                retryAction(3, 20, () => {
+                const accountPickerDelay = 100 + Math.floor(Math.random() * 101);
+                retryAction(3, accountPickerDelay, () => {
                     const collapsedButtons = document.querySelectorAll<HTMLButtonElement>(
                         'button[data-testid="account-list-cell"][aria-expanded="false"]'
                     );
