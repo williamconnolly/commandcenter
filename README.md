@@ -16,6 +16,14 @@
 - [ ] Document code files for adding siteScripts and vimKeys
 - [ ] GitHub Actions
     - [ ] Action to deploy build to Chrome Web Store
+- [ ] **Low priority** — Explore editable, site-scoped JavaScript in CommandCenter settings using
+  [`chrome.userScripts`](https://developer.chrome.com/docs/extensions/reference/api/userScripts).
+  This could replace the edit-and-rebuild loop for personal snippets in `LOCAL_SITE_SCRIPTS`.
+  It requires site access and Brave’s **Allow User Scripts** opt-in.
+  Built-in scripts can keep using CommandCenter storage and messaging as bundled code.
+  User scripts that need those features would need an explicit bridge.
+  For runtime URL matching or toggles on bundled scripts, consider
+  [`chrome.scripting.registerContentScripts()`](https://developer.chrome.com/docs/extensions/reference/api/scripting#method-registerContentScripts).
 - [x] Handle hover mode better - it's hard to tell difference of selectedIndex and hover
 - [x] Use Switch.svelte from other extension
 
@@ -93,11 +101,17 @@ With CommandCenter loaded on the active Brave webpage, run:
 ```bash
 ./scripts/trigger-action.scpt closeCurrentTab
 ./scripts/trigger-action.scpt submit
+./scripts/trigger-action.scpt human
 # Or: osascript scripts/trigger-action.scpt closeCurrentTab
 ```
 
 Enable Brave's **View > Developer > Allow JavaScript from Apple Events**.
 The wrapper dispatches `commandcenter:action:<actionName>` on the active tab.
-Supported actions: `submit`, `closeCurrentTab`, `duplicateTab`, `openExtensions`,
+Supported actions: `submit`, `human`, `closeCurrentTab`, `duplicateTab`, `openExtensions`,
 `openCommandCenter`, `openTabCenter`, `openQuickLinks`, and `close` (close the overlay).
+On `amazon.com` and its subdomains, `human` clicks the continue checkbox and
+then clicks the submit button after a random delay of 200–376 ms.
+Debug mode is on by default in extension settings. Look for `[CommandCenter:human]`
+at the Info level in the webpage's developer console. Enable **Preserve log** to
+keep the messages visible if the form navigates to a new page.
 Reload the extension and webpage after rebuilding to register the action listeners.
