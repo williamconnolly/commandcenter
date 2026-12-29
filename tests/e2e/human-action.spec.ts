@@ -25,7 +25,7 @@ test('human clicks the Amazon controls in order and ignores unrelated hosts', as
     const debugMessages: string[] = [];
     page.on('console', message => {
         const prefix = '[CommandCenter:human] ';
-        if (message.type() === 'debug' && message.text().startsWith(prefix)) {
+        if (message.type() === 'info' && message.text().startsWith(prefix)) {
             debugMessages.push(message.text().slice(prefix.length));
         }
     });

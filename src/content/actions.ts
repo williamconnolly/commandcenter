@@ -33,7 +33,7 @@ async function humanAction(): Promise<void> {
     const debugMode = await storage.getDebugMode().catch(() => true);
     const log = (message: string) => {
         if (debugMode) {
-            console.debug(`[CommandCenter:human] ${message}`);
+            console.info(`[CommandCenter:human] ${message}`);
         }
     };
     const { hostname } = window.location;
