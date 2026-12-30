@@ -20,21 +20,22 @@ export function urlIncludes(urls: ContentUrls | undefined) {
 }
 
  /** Some elements aren't rendered on page load so we need to retry periodically
+  *  Pass a function to choose the delay in milliseconds before each attempt.
   *  TODO: Maybe use MutationObserver to run when page changes
   */
-export function retryAction(retrySeconds: number, interval: number, action: () => boolean) {
-    function tryAction() {
-        retrySeconds = retrySeconds - interval / 1000.0;
-        if (retrySeconds <= 0) {
-            return;
-        }
-        if (action()) {
-            return;
-        }
-        window.setTimeout(tryAction, interval);
+export function retryAction(retrySeconds: number, interval: number | (() => number), action: () => boolean) {
+    function scheduleAttempt() {
+        const delay = typeof interval === 'function' ? interval() : interval;
+        window.setTimeout(() => {
+            retrySeconds -= delay / 1000;
+            if (retrySeconds <= 0 || action()) {
+                return;
+            }
+            scheduleAttempt();
+        }, delay);
     }
 
-    window.setTimeout(tryAction, interval);
+    scheduleAttempt();
 }
 
 /** Make the TypeScript aspect of querySelector more readable */
