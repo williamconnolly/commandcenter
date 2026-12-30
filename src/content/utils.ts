@@ -1,3 +1,13 @@
+import { storage } from '../storage';
+
+export function debugLog(...args: unknown[]): void {
+    void storage.getDebugMode().catch(() => true).then(enabled => {
+        if (enabled) {
+            console.info(...args);
+        }
+    });
+}
+
 export type ContentUrls = string | string[];
 export function urlIncludes(urls: ContentUrls | undefined) {
     if (!urls || !urls?.length) {

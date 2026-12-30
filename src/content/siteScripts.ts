@@ -1,7 +1,7 @@
 import { LOCAL_SITE_SCRIPTS } from './local';
 import { storage, type VideoSeekRule } from '../storage';
 import { Msg, sendMessage } from '../comms/messages';
-import { type ContentUrls, CSS_VAR_REDDIT_THUMBNAIL, queryEach, queryEachAnchor, retryAction, triggerRedditThumbnailSize, urlIncludes } from './utils';
+import { type ContentUrls, CSS_VAR_REDDIT_THUMBNAIL, debugLog, queryEach, queryEachAnchor, retryAction, triggerRedditThumbnailSize, urlIncludes } from './utils';
 import pre = $effect.pre;
 
 import { siteScript, type SiteScript } from './customization';
@@ -764,15 +764,7 @@ addSiteScript('app.graphite.com', 'Graphite', () => {
 addSiteScript('amazon.com', 'Amazon', () => {
     const { hostname } = window.location;
     if (hostname === 'amazon.com' || hostname.endsWith('.amazon.com')) {
-        // retryAction stops before checking at its deadline, so include the tenth tick.
-        retryAction(11, 1000, () => {
-            if (!document.querySelector('#continueCheck')) {
-                return false;
-            }
-
-            console.info('[CommandCenter:Amazon] Detected #continueCheck');
-            return true;
-        });
+        debugLog('not implemented yet');
     }
 
     window.addEventListener('commandcenter:focusSearch', () => {
