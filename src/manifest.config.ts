@@ -58,7 +58,7 @@ export default defineManifest(async (env) => ({
     },
     options_ui: {
         page: "src/options/options.html",
-        open_in_tab: false,
+        open_in_tab: true,
     },
     action: {
         default_popup: "src/popup/popup.html",

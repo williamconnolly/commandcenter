@@ -5,6 +5,7 @@ test('imports accounts, recognizes exact hovered IDs and live settings without c
     const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
     const options = await context.newPage();
     await options.goto(`chrome-extension://${new URL(worker.url()).host}/src/options/options.html`);
+    await options.getByText("AWS account labels", { exact: true }).click();
     const mappings = options.getByLabel('AWS account mappings');
     await expect(mappings).toBeEnabled();
     await mappings.fill('[profile test-dev]\nsso_account_id = 123456789012\naws_secret_access_key = do-not-store\n[profile test-admin]\nsso_account_id = 123456789012');

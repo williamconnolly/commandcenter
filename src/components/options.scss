@@ -1,0 +1,134 @@
+@use '../assets/colors' as *;
+@use '../assets/mixins' as *;
+
+:global(body) {
+    @include system-font;
+    margin: 0;
+    background: $kh-black;
+    color: $kh-white;
+    color-scheme: dark;
+    font-size: 16px;
+    line-height: 1.45;
+}
+.layout {
+    display: grid;
+    grid-template-columns: 218px minmax(0, 760px);
+    gap: clamp(36px, 6vw, 92px);
+    max-width: 1070px;
+    margin: auto;
+    padding: 0 36px 15vh;
+
+    :global(*) { box-sizing: border-box; }
+    :global(:focus-visible) { outline: 2px solid $kh-green; outline-offset: 3px; }
+    :global(small), p {
+        display: block;
+        font-size: 14px;
+        line-height: 1.5;
+        color: $kh-light;
+        margin: 4px 0 0;
+    }
+    :global(button), :global(input), :global(textarea) {
+        font: inherit;
+        font-size: 15px;
+        color: inherit;
+        border: 1px solid rgba($kh-light,.38);
+        background: $kh-darkgray;
+        border-radius: 7px;
+        padding: 9px 12px;
+        min-width: 0;
+        width: 100%;
+    }
+    :global(textarea) { font: 14px/1.5 monospace; resize: vertical; }
+    :global(button) {
+        background: transparent;
+        cursor: pointer;
+        flex: none; width: fit-content;
+        white-space: nowrap;
+        &:hover { background: rgba($kh-light,.1); }
+        &:disabled { opacity: .6; cursor: wait; }
+    }
+    :global(label), .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 28px;
+        padding: 16px 0;
+    }
+    :global(label > input:not([type=checkbox])) { flex: 0 0 48%; }
+    :global(.stack) { display: grid; grid-template-columns: 100%; gap: 12px; }
+    :global(input[type=checkbox]) {
+        appearance: none;
+        width: 42px;
+        flex: none;
+        border-radius: 20px;
+        padding: 3px;
+        background: $kh-silver;
+        cursor: pointer;
+        &::before {
+            content: '';
+            display: block;
+            background: $kh-darkgray;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+        }
+        &:checked { background: $kh-green; }
+        &:checked::before { transform: translateX(16px); }
+    }
+    :global(details) { margin-top: 12px; background: $kh-darkgray; border-radius: 8px; padding: 0 20px; }
+    :global(summary) { padding: 16px 0; cursor: pointer; }
+    :global(details[open]) { padding-bottom: 16px; }
+    :global(details button), .danger { margin-top: 12px; background: $kh-white; color: $kh-darkgray; }
+    :global(details button:hover), .danger:hover { background: $kh-light; }
+}
+aside { position: sticky; top: 0; align-self: start; padding-top: 50px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
+nav { margin-top: 40px; display: grid; gap: 4px; }
+a { color: $kh-green; text-underline-offset: 4px; font-size: 15px; }
+nav a {
+    padding: 10px 14px;
+    border-radius: 7px;
+    color: $kh-light;
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    &:hover { background: rgba($kh-white,.05); }
+    &[aria-current] { background: rgba($kh-green,.12); color: $kh-green; }
+}
+main { min-width: 0; }
+header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; padding: 40px 0 12px; }
+h1,h2,h3 { margin: 0; font-weight: 630; }
+h1 { font-size: 34px; letter-spacing: -.025em; }
+h2 { font-size: 22px; margin-bottom: 8px; }
+h3 { font-size: 16px; margin-top: 18px; }
+section { padding: 32px 0; scroll-margin-top: 14px; }
+section + section { border-top: 1px solid rgba($kh-light,.18); }
+section > button, .rule, input[type=search] { margin-top: 14px; }
+.unit, .color { display: flex; align-items: center; gap: 10px; color: $kh-light; font-variant-numeric: tabular-nums; }
+.unit input { width: 96px; color: $kh-white; }
+.color input { padding: 2px; width: 44px; height: 36px; cursor: pointer; }
+.rule { display: flex; gap: 10px; }
+dialog { background: $kh-black; color: inherit; border: 1px solid $kh-silver; border-radius: 12px; max-width: min(390px, 90vw); padding: 24px; }
+dialog::backdrop { background: rgba($kh-darkgray,.8); }
+.error { position: sticky; top: 0; background: $kh-darkgray; padding: 12px; }
+input:invalid { border-color: $kh-red; }
+kbd { padding: 2px 6px; border-radius: 4px; background: $kh-light; color: $kh-black; font: 14px monospace; text-align: center; }
+.shortcut { display: grid; grid-template-columns: 44px 1fr; gap: 18px; align-items: baseline; margin-top: 16px; overflow-wrap: anywhere; }
+@media (max-width: 840px) {
+    .layout { display: block; padding: 0 20px 12vh; }
+    aside { position: static; padding-top: 24px; }
+    nav { grid-template-columns: repeat(3,1fr); margin-top: 18px; }
+    nav a { padding: 10px 4px; text-align: center; font-size: 14px; }
+    header { padding-top: 24px; }
+}
+@media (max-width: 560px) {
+    .layout :global(label:not(:has(input[type=checkbox], input[type=color]))), .row, .rule {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .layout :global(label > input:not([type=checkbox])) { flex: auto; }
+    .layout :global(label) { gap: 14px; }
+    nav { grid-template-columns: repeat(2,1fr); }
+    .rule { margin-bottom: 24px; }
+}

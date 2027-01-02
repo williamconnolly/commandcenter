@@ -72,7 +72,7 @@ test('human clicks the Amazon controls in order and ignores unrelated hosts', as
         return debugMode;
     })).toBe(false);
     await options.reload();
-    await expect(debugMode).toHaveAttribute('aria-checked', 'false');
+    await expect(debugMode).toBeChecked({ checked: false });
 
     debugMessages.length = 0;
     await page.evaluate(() => {
