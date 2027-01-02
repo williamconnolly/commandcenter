@@ -14,7 +14,7 @@ on run argv
     end repeat
 
     set eventName to "commandcenter:action:" & actionName
-    tell application "Brave Browser"
+    tell application "Ardia"
         activate
         tell active tab of front window
             execute javascript "window.dispatchEvent(new CustomEvent('" & eventName & "'));"

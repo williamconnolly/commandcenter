@@ -1,6 +1,6 @@
 on run
 	set eventName to "commandcenter:focusSearch"
-	tell application "Brave Browser"
+	tell application "Ardia"
 		activate
 		tell active tab of front window
 			execute javascript "window.dispatchEvent(new CustomEvent('" & eventName & "'));"

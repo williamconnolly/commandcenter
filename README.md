@@ -96,7 +96,7 @@ hover. Editable fields, frames, shadow DOM, canvas, and IDs split across text
 nodes are not supported. IDs have no persistent highlight.
 ## Trigger actions from macOS
 
-With CommandCenter loaded on the active Brave webpage, run:
+With CommandCenter loaded on the active HTTPS page in Ardia, run:
 
 ```bash
 ./scripts/trigger-action.scpt closeCurrentTab
@@ -105,7 +105,8 @@ With CommandCenter loaded on the active Brave webpage, run:
 # Or: osascript scripts/trigger-action.scpt closeCurrentTab
 ```
 
-Enable Brave's **View > Developer > Allow JavaScript from Apple Events**.
+Enable Ardia's **View > Developer > Allow JavaScript from Apple Events**.
+Sites that block JavaScript evaluation through their Content Security Policy can prevent Ardia from running these scripts.
 The wrapper dispatches `commandcenter:action:<actionName>` on the active tab.
 Supported actions: `submit`, `human`, `closeCurrentTab`, `duplicateTab`, `openExtensions`,
 `openCommandCenter`, `openTabCenter`, `openQuickLinks`, and `close` (close the overlay).

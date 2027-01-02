@@ -2,7 +2,7 @@ on run argv
 	set direction to item 1 of argv as string
 	set eventName to "commandcenter:triggerPageOffset:" & direction
 	
-	tell application "Brave Browser"
+	tell application "Ardia"
 		activate
 		tell active tab of front window
 			execute javascript "window.dispatchEvent(new CustomEvent('" & eventName & "'));"
